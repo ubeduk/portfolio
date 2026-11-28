@@ -20,6 +20,8 @@ export default function Hero() {
   const location = profile?.location || 'Bhavnagar, India'
   const years = profile?.years_experience || '2+'
   const available = profile?.available_for_work ?? true
+  const resumeUrl = profile?.resume_url || '/Kazi Ubed-2.pdf'
+  const isExternalResume = resumeUrl.startsWith('http')
 
   return (
     <section id="home" className="relative min-h-[100svh] w-full overflow-hidden">
@@ -101,8 +103,10 @@ export default function Hero() {
             Contact
           </MagneticButton>
       <MagneticButton
-  href="/Kazi Ubed-2.pdf"
-  download
+  href={resumeUrl}
+  download={!isExternalResume}
+  target={isExternalResume ? '_blank' : undefined}
+  rel={isExternalResume ? 'noopener noreferrer' : undefined}
   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-transparent px-6 py-3 text-sm font-medium text-white/70 transition hover:text-white"
 >
   <Download className="h-4 w-4" /> Download Resume

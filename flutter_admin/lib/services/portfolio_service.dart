@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PortfolioService {
@@ -109,5 +110,20 @@ class PortfolioService {
 
   Future<void> deleteAiQuery(String id) async {
     await _client.from('ai_queries').delete().eq('id', id);
+  }
+
+  // --- Resume Storage Upload ---
+  Future<String> uploadResume(Uint8List bytes, String fileName) async {
+    final safeName = fileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+    final path = 'resume_${DateTime.now().millisecondsSinceEpoch}_$safeName';
+    await _client.storage.from('resumes').uploadBinary(
+          path,
+          bytes,
+          fileOptions: const FileOptions(
+            contentType: 'application/pdf',
+            upsert: true,
+          ),
+        );
+    return _client.storage.from('resumes').getPublicUrl(path);
   }
 }

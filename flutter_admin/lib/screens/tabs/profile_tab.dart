@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../services/portfolio_service.dart';
 
@@ -36,6 +37,7 @@ class _ProfileTabState extends State<ProfileTab> {
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _linkedinCtrl = TextEditingController();
+  final _resumeCtrl = TextEditingController();
   final _yearsCtrl = TextEditingController();
   final _appsCtrl = TextEditingController();
   final _liveAppsCtrl = TextEditingController();
@@ -44,6 +46,7 @@ class _ProfileTabState extends State<ProfileTab> {
   String _bgPreset = 'particles';
   bool _loading = true;
   bool _saving = false;
+  bool _uploadingResume = false;
 
   @override
   void initState() {
@@ -62,6 +65,7 @@ class _ProfileTabState extends State<ProfileTab> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _linkedinCtrl.dispose();
+    _resumeCtrl.dispose();
     _yearsCtrl.dispose();
     _appsCtrl.dispose();
     _liveAppsCtrl.dispose();
@@ -83,6 +87,7 @@ class _ProfileTabState extends State<ProfileTab> {
         _emailCtrl.text = p['email'] ?? '';
         _phoneCtrl.text = p['phone'] ?? '';
         _linkedinCtrl.text = p['linkedin_url'] ?? '';
+        _resumeCtrl.text = p['resume_url'] ?? '/Kazi Ubed-2.pdf';
         _yearsCtrl.text = p['years_experience'] ?? '2+';
         _appsCtrl.text = p['production_apps'] ?? '6';
         _liveAppsCtrl.text = p['live_apps'] ?? '2';
@@ -111,6 +116,7 @@ class _ProfileTabState extends State<ProfileTab> {
         'email': _emailCtrl.text.trim().isEmpty ? 'Ubedkazii5151@gmail.com' : _emailCtrl.text.trim(),
         'phone': _phoneCtrl.text.trim().isEmpty ? '+91 7041038720' : _phoneCtrl.text.trim(),
         'linkedin_url': _linkedinCtrl.text.trim(),
+        'resume_url': _resumeCtrl.text.trim().isEmpty ? '/Kazi Ubed-2.pdf' : _resumeCtrl.text.trim(),
         'years_experience': _yearsCtrl.text.trim().isEmpty ? '2+' : _yearsCtrl.text.trim(),
         'production_apps': _appsCtrl.text.trim().isEmpty ? '6' : _appsCtrl.text.trim(),
         'live_apps': _liveAppsCtrl.text.trim().isEmpty ? '2' : _liveAppsCtrl.text.trim(),
@@ -134,6 +140,36 @@ class _ProfileTabState extends State<ProfileTab> {
           SnackBar(content: Text('Could not update background: $e')),
         );
       }
+    }
+  }
+
+  Future<void> _uploadResume() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+    final file = files.firstOrNull;
+    if (file == null) return;
+
+    setState(() => _uploadingResume = true);
+    try {
+      final bytes = await file.readAsBytes();
+      final url = await widget.service.uploadResume(bytes, file.name);
+      _resumeCtrl.text = url;
+      await widget.service.upsertProfile(_buildPayload());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Resume PDF uploaded & saved!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Resume upload failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingResume = false);
     }
   }
 
@@ -260,6 +296,27 @@ class _ProfileTabState extends State<ProfileTab> {
         TextField(controller: _phoneCtrl, decoration: const InputDecoration(labelText: 'Phone', border: OutlineInputBorder())),
         const SizedBox(height: 12),
         TextField(controller: _linkedinCtrl, decoration: const InputDecoration(labelText: 'LinkedIn URL', border: OutlineInputBorder())),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _resumeCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Resume Path or URL',
+            hintText: '/Kazi Ubed-2.pdf or https://...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: _uploadingResume ? null : _uploadResume,
+          icon: _uploadingResume
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.upload_file_rounded, size: 18),
+          label: Text(_uploadingResume ? 'Uploading PDF...' : 'Upload Resume PDF'),
+        ),
         const SizedBox(height: 20),
         FilledButton(
           onPressed: _saving ? null : _save,

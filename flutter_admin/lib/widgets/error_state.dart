@@ -38,6 +38,7 @@ create table if not exists public.profile (
   theme_preset text not null default 'apple',
   accent_color text not null default '#ffffff',
   card_style text not null default 'glass',
+  resume_url text not null default '/Kazi Ubed-2.pdf',
   updated_at timestamptz not null default now()
 );
 alter table public.profile add column if not exists production_apps text not null default '6';
@@ -48,6 +49,7 @@ alter table public.profile add column if not exists background_preset text not n
 alter table public.profile add column if not exists theme_preset text not null default 'apple';
 alter table public.profile add column if not exists accent_color text not null default '#ffffff';
 alter table public.profile add column if not exists card_style text not null default 'glass';
+alter table public.profile add column if not exists resume_url text not null default '/Kazi Ubed-2.pdf';
 alter table public.profile enable row level security;
 drop policy if exists "Public can read profile" on public.profile;
 create policy "Public can read profile" on public.profile for select to anon, authenticated using (true);
@@ -119,6 +121,12 @@ drop policy if exists "Allow public ai_queries inserts" on public.ai_queries;
 create policy "Allow public ai_queries inserts" on public.ai_queries for insert to anon, authenticated with check (true);
 drop policy if exists "Allow authenticated ai_queries management" on public.ai_queries;
 create policy "Allow authenticated ai_queries management" on public.ai_queries for all to authenticated using (true) with check (true);
+
+insert into storage.buckets (id, name, public) values ('resumes', 'resumes', true) on conflict (id) do update set public = true;
+drop policy if exists "Public can read resumes" on storage.objects;
+create policy "Public can read resumes" on storage.objects for select to anon, authenticated using (bucket_id = 'resumes');
+drop policy if exists "Authenticated can upload resumes" on storage.objects;
+create policy "Authenticated can upload resumes" on storage.objects for all to authenticated using (bucket_id = 'resumes') with check (bucket_id = 'resumes');
 
 notify pgrst, 'reload schema';
 ''';
