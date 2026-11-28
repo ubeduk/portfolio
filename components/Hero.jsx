@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, MapPin, Download, Globe2, Building2, Home } from 'lucide-react'
 import MagneticButton from './MagneticButton'
+import { usePortfolio } from './PortfolioProvider'
 
 const availability = [
   { icon: Home, label: 'Freelance' },
@@ -11,10 +12,21 @@ const availability = [
 ]
 
 export default function Hero() {
+  const { profile } = usePortfolio()
+  const name = profile?.name || 'Ubed Kazi'
+  const tagline =
+    profile?.tagline ||
+    'Building scalable, high-performance mobile applications with clean interfaces, thoughtful motion, and production-grade engineering.'
+  const location = profile?.location || 'Bhavnagar, India'
+  const years = profile?.years_experience || '2+'
+  const available = profile?.available_for_work ?? true
+  const resumeUrl = profile?.resume_url || '/Kazi Ubed-2.pdf'
+  const isExternalResume = resumeUrl.startsWith('http')
+
   return (
     <section id="home" className="relative min-h-[100svh] w-full overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_10%,rgba(255,255,255,0.08),transparent_60%)]" />
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center px-5 pt-28 text-center sm:px-6 sm:pt-32">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center px-4 pt-24 pb-20 text-center sm:px-6 sm:pt-32 sm:pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -25,7 +37,7 @@ export default function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
           </span>
-          Available for opportunities
+          {available ? 'Available for opportunities' : 'Currently booked'}
         </motion.div>
 
         <motion.h1
@@ -34,9 +46,13 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="text-balance text-[42px] font-semibold leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[88px]"
         >
-          <span className="block text-gradient-mono">Ubed Kazi</span>
+          <span className="block text-gradient-mono">{name}</span>
           <span className="mt-3 block text-xl font-light text-white/60 sm:text-3xl md:text-4xl">
-            Software Developer <span className="text-white/25">·</span> Flutter Specialist
+            {profile?.title || (
+              <>
+                Software Developer <span className="text-white/25">·</span> Flutter Specialist
+              </>
+            )}
           </span>
         </motion.h1>
 
@@ -46,8 +62,7 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.45 }}
           className="mt-7 max-w-2xl text-balance text-[15px] leading-relaxed text-white/55 sm:text-lg"
         >
-          Building scalable, high-performance mobile applications with clean interfaces,
-          thoughtful motion, and production-grade engineering.
+          {tagline}
         </motion.p>
 
         {/* Availability pills */}
@@ -88,8 +103,10 @@ export default function Hero() {
             Contact
           </MagneticButton>
       <MagneticButton
-  href="/Kazi Ubed-2.pdf"
-  download
+  href={resumeUrl}
+  download={!isExternalResume}
+  target={isExternalResume ? '_blank' : undefined}
+  rel={isExternalResume ? 'noopener noreferrer' : undefined}
   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-transparent px-6 py-3 text-sm font-medium text-white/70 transition hover:text-white"
 >
   <Download className="h-4 w-4" /> Download Resume
@@ -102,8 +119,8 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.9 }}
           className="mt-14 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[11px] uppercase tracking-[0.18em] text-white/40"
         >
-          <span className="inline-flex items-center gap-2"><MapPin className="h-3 w-3" /> Bhavnagar, India</span>
-          <span>2+ Years Experience</span>
+          <span className="inline-flex items-center gap-2"><MapPin className="h-3 w-3" /> {location}</span>
+          <span>{years} Years Experience</span>
         </motion.div>
       </div>
 

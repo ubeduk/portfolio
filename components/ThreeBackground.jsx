@@ -3,22 +3,28 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Points, PointMaterial, Float } from '@react-three/drei'
 import { useMemo, useRef, Suspense } from 'react'
-import * as THREE from 'three'
+
+function createParticlePositions(count) {
+  const arr = new Float32Array(count * 3)
+  let seed = 1337
+  const nextRand = () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+  for (let i = 0; i < count; i++) {
+    const r = 4 + nextRand() * 6
+    const theta = nextRand() * Math.PI * 2
+    const phi = Math.acos(2 * nextRand() - 1)
+    arr[i * 3] = r * Math.sin(phi) * Math.cos(theta)
+    arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta)
+    arr[i * 3 + 2] = r * Math.cos(phi)
+  }
+  return arr
+}
 
 function ParticleField({ count = 2500 }) {
   const ref = useRef()
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3)
-    for (let i = 0; i < count; i++) {
-      const r = 4 + Math.random() * 6
-      const theta = Math.random() * Math.PI * 2
-      const phi = Math.acos(2 * Math.random() - 1)
-      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta)
-      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta)
-      arr[i * 3 + 2] = r * Math.cos(phi)
-    }
-    return arr
-  }, [count])
+  const positions = useMemo(() => createParticlePositions(count), [count])
 
   useFrame((state, delta) => {
     if (!ref.current) return

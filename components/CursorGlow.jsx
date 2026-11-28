@@ -1,10 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 
+const subscribePointerFine = (callback) => {
+  const mql = window.matchMedia('(pointer: fine)')
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
+
+const getPointerFineSnapshot = () => window.matchMedia('(pointer: fine)').matches
+const getPointerFineServerSnapshot = () => false
+
 export default function CursorGlow() {
-  const [enabled, setEnabled] = useState(false)
+  const enabled = useSyncExternalStore(
+    subscribePointerFine,
+    getPointerFineSnapshot,
+    getPointerFineServerSnapshot
+  )
   const mouseX = useMotionValue(-200)
   const mouseY = useMotionValue(-200)
   const springX = useSpring(mouseX, { stiffness: 150, damping: 20, mass: 0.3 })
@@ -14,9 +27,7 @@ export default function CursorGlow() {
   const dotY = useSpring(mouseY, { stiffness: 500, damping: 30 })
 
   useEffect(() => {
-    const isFine = window.matchMedia('(pointer: fine)').matches
-    if (!isFine) return
-    setEnabled(true)
+    if (!enabled) return
     document.body.classList.add('has-custom-cursor')
     const move = (e) => {
       mouseX.set(e.clientX)
@@ -27,7 +38,7 @@ export default function CursorGlow() {
       window.removeEventListener('mousemove', move)
       document.body.classList.remove('has-custom-cursor')
     }
-  }, [mouseX, mouseY])
+  }, [enabled, mouseX, mouseY])
 
   if (!enabled) return null
 

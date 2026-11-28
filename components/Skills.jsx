@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Section, SectionHeading } from './Section'
+import { usePortfolio } from './PortfolioProvider'
 
 const coreSkills = [
   { name: 'Flutter & Dart', level: 95 },
@@ -16,6 +17,12 @@ const coreSkills = [
 const tools = ['Git & GitHub', 'Figma', 'Canva', 'VS Code', 'Android Studio', 'Postman']
 
 export default function Skills() {
+  const { skills } = usePortfolio()
+  const activeCore = skills?.filter((s) => s.category === 'core')
+  const activeTools = skills?.filter((s) => s.category === 'tool').map((s) => s.name)
+  const displayCore = activeCore?.length ? activeCore : coreSkills
+  const displayTools = activeTools?.length ? activeTools : tools
+
   return (
     <Section id="skills">
       <SectionHeading
@@ -25,7 +32,7 @@ export default function Skills() {
       />
       <div className="grid gap-10 md:grid-cols-2">
         <div className="space-y-5">
-          {coreSkills.map((s, i) => (
+          {displayCore.map((s, i) => (
             <motion.div
               key={s.name}
               initial={{ opacity: 0, x: -20 }}
@@ -56,28 +63,28 @@ export default function Skills() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.7 }}
-          className="relative rounded-3xl border border-white/10 bg-white/[0.02] p-8 glass"
+          className="relative rounded-3xl border border-white/10 bg-white/[0.02] p-5 glass sm:p-8"
         >
-          <div className="mb-6 text-[11px] uppercase tracking-[0.22em] text-white/40">Tools</div>
-          <div className="flex flex-wrap gap-2.5">
-            {tools.map((t) => (
+          <div className="mb-5 text-[11px] uppercase tracking-[0.22em] text-white/40 sm:mb-6">Tools</div>
+          <div className="flex flex-wrap gap-2 sm:gap-2.5">
+            {displayTools.map((t) => (
               <span
                 key={t}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[13px] text-white/75 transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12px] text-white/75 transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white sm:px-4 sm:py-2 sm:text-[13px]"
               >
                 {t}
               </span>
             ))}
           </div>
-          <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6 text-center">
+          <div className="mt-8 grid grid-cols-3 gap-2 border-t border-white/10 pt-6 text-center sm:mt-10 sm:gap-4">
             {[
               { k: 'Clean', v: 'Architecture' },
               { k: 'Smooth', v: 'Performance' },
               { k: 'Pixel', v: 'Perfection' },
             ].map((x) => (
-              <div key={x.k}>
-                <div className="text-xl font-semibold text-white">{x.k}</div>
-                <div className="text-[11px] uppercase tracking-[0.15em] text-white/40">{x.v}</div>
+              <div key={x.k} className="min-w-0">
+                <div className="text-base font-semibold text-white sm:text-xl">{x.k}</div>
+                <div className="truncate text-[9px] uppercase tracking-[0.12em] text-white/40 sm:text-[11px] sm:tracking-[0.15em]">{x.v}</div>
               </div>
             ))}
           </div>

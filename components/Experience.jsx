@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react'
 import { Section, SectionHeading } from './Section'
+import { usePortfolio } from './PortfolioProvider'
 
 const jobs = [
   {
@@ -83,12 +84,12 @@ function ExperienceCard({ job, index }) {
 
       <div className="relative">
         {/* Top row: number pill + NOW badge */}
-        <div className="mb-5 flex items-center gap-3">
+        <div className="mb-5 flex flex-wrap items-center gap-2 sm:gap-3">
           <span className="text-[11px] font-medium tracking-[0.22em] text-white/40">
             {String(job.id).padStart(2, '0')}
           </span>
           <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
-          <span className="text-[11px] uppercase tracking-[0.2em] text-white/45">{job.period}</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-white/45 sm:text-[11px] sm:tracking-[0.2em]">{job.period}</span>
           {job.current && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.15em] text-white">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> NOW
@@ -99,7 +100,7 @@ function ExperienceCard({ job, index }) {
         {/* Company + Role */}
         <div className="grid gap-6 md:grid-cols-5 md:items-start">
           <div className="md:col-span-3">
-            <h3 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
               {job.company}
             </h3>
             <p className="mt-1.5 text-sm text-white/55 sm:text-base">{job.role}</p>
@@ -132,11 +133,11 @@ function ExperienceCard({ job, index }) {
                 <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">Snapshot</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-white/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
               </div>
-              <div className={`grid gap-3 ${job.metrics.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+              <div className={`grid gap-2.5 sm:gap-3 ${job.metrics.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 {job.metrics.map((m) => (
-                  <div key={m.k} className="rounded-xl border border-white/5 bg-black/30 p-3 text-center">
-                    <div className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{m.v}</div>
-                    <div className="mt-0.5 text-[10px] uppercase tracking-[0.15em] text-white/40">{m.k}</div>
+                  <div key={m.k} className="min-w-0 rounded-xl border border-white/5 bg-black/30 p-2.5 text-center sm:p-3">
+                    <div className="truncate text-base font-semibold tracking-tight text-white sm:text-2xl">{m.v}</div>
+                    <div className="mt-0.5 truncate text-[9px] uppercase tracking-[0.12em] text-white/40 sm:text-[10px] sm:tracking-[0.15em]">{m.k}</div>
                   </div>
                 ))}
               </div>
@@ -155,6 +156,21 @@ function ExperienceCard({ job, index }) {
 }
 
 export default function Experience() {
+  const { experiences: remoteExperiences } = usePortfolio()
+  const displayJobs = remoteExperiences?.length
+    ? remoteExperiences.map((j, idx) => ({
+        id: idx + 1,
+        company: j.company,
+        role: j.role,
+        period: j.period,
+        duration: j.duration,
+        current: j.is_current,
+        points: j.points || [],
+        metrics: Array.isArray(j.metrics) ? j.metrics : [],
+        tags: j.tags || [],
+      }))
+    : jobs
+
   return (
     <Section id="experience">
       <SectionHeading
@@ -163,7 +179,7 @@ export default function Experience() {
         description="From internships to production Flutter engineering — a focused 2+ year journey."
       />
       <div className="flex flex-col gap-5">
-        {jobs.map((j, i) => (
+        {displayJobs.map((j, i) => (
           <ExperienceCard key={j.id} job={j} index={i} />
         ))}
       </div>

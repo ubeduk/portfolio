@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, ExternalLink, Sparkles } from 'lucide-react'
 import { Section, SectionHeading } from './Section'
+import { usePortfolio } from './PortfolioProvider'
 
 const projects = [
   {
@@ -71,57 +72,54 @@ const projects = [
     highlights: ['Role-based system', 'Task manager', 'Time logger', 'Client data system'],
   },
   {
-  id: 'waqt_e_namaz',
-  title: 'Waqt-e-Namaz',
-  category: 'Islamic Utility · Role-Based System',
-  short: 'Real-time namaz scheduling powered by Supabase.',
-  description:
-    'A full-featured mosque and prayer management system with role-based access. Admins control namaz timings, takvim schedules, Eid-ul-Fitr prayers, azan timing, and masjid data. Built with Supabase real-time database, ensuring instant updates across all users without refresh. Designed for accuracy, reliability, and seamless community usage.',
-  stack: ['Flutter', 'Supabase', 'Realtime', 'PostgreSQL'],
-  highlights: [
-    'Admin dashboard control',
-    'Live database sync (Supabase)',
-    'Prayer + takvim scheduling',
-    'Masjid CRUD operations',
-  ],
-  
-  id: 'gym_management',
-  title: 'Gym Management System',
-  category: 'Fitness SaaS · Role-Based System',
-  short: 'A trainer-client fitness management app with session tracking and personalized plans.',
-  description:
-    'A role-based gym management application designed for trainers to manage their clients efficiently. Trainers can add clients, track session attendance using punch-in and punch-out functionality, and monitor complete client history. The system also allows trainers to create and assign personalized workout and diet plans, which users can follow directly within the app. Built to streamline fitness workflows and improve client engagement.',
-  stack: ['Flutter', 'REST API', 'State Management', 'Backend Integration'],
-  highlights: [
-    'Trainer & Client role system',
-    'Session punch-in / punch-out tracking',
-    'Workout plan management',
-    'Diet plan assignment',
-    'Client progress tracking',
-  ],
-  
-
-  id: 'doctor_patient',
-  title: 'Doctor Patient App',
-  category: 'HealthTech · Full Platform',
-  short: 'A complete doctor-patient ecosystem with booking, reviews, and consultation features.',
-  description:
-    'A full-featured healthcare platform connecting doctors and patients through a structured and scalable system. Doctors can register, upload verification documents, manage their profiles, and define available appointment slots. Patients can explore a list of verified doctors, view profiles, read live reviews, and book appointments based on real-time availability. The platform also supports call-based appointment scheduling and complete appointment management for both doctors and patients, ensuring a seamless healthcare experience.',
-  stack: ['Flutter', 'REST API', 'Role-Based System', 'Backend Services'],
-  highlights: [
-    'Doctor & Patient role-based system',
-    'Doctor listing & profile management',
-    'Appointment booking & scheduling',
-    'Live doctor reviews & ratings',
-    'Call-based appointment feature',
-    'Doctor verification workflow',
-    'Real-time appointment management',
-  ],
-
-
-
-}
-
+    id: 'waqt_e_namaz',
+    title: 'Waqt-e-Namaz',
+    category: 'Islamic Utility · Role-Based System',
+    short: 'Real-time namaz scheduling powered by Supabase.',
+    description:
+      'A full-featured mosque and prayer management system with role-based access. Admins control namaz timings, takvim schedules, Eid-ul-Fitr prayers, azan timing, and masjid data. Built with Supabase real-time database, ensuring instant updates across all users without refresh. Designed for accuracy, reliability, and seamless community usage.',
+    stack: ['Flutter', 'Supabase', 'Realtime', 'PostgreSQL'],
+    highlights: [
+      'Admin dashboard control',
+      'Live database sync (Supabase)',
+      'Prayer + takvim scheduling',
+      'Masjid CRUD operations',
+    ],
+  },
+  {
+    id: 'gym_management',
+    title: 'Gym Management System',
+    category: 'Fitness SaaS · Role-Based System',
+    short: 'A trainer-client fitness management app with session tracking and personalized plans.',
+    description:
+      'A role-based gym management application designed for trainers to manage their clients efficiently. Trainers can add clients, track session attendance using punch-in and punch-out functionality, and monitor complete client history. The system also allows trainers to create and assign personalized workout and diet plans, which users can follow directly within the app. Built to streamline fitness workflows and improve client engagement.',
+    stack: ['Flutter', 'REST API', 'State Management', 'Backend Integration'],
+    highlights: [
+      'Trainer & Client role system',
+      'Session punch-in / punch-out tracking',
+      'Workout plan management',
+      'Diet plan assignment',
+      'Client progress tracking',
+    ],
+  },
+  {
+    id: 'doctor_patient',
+    title: 'Doctor Patient App',
+    category: 'HealthTech · Full Platform',
+    short: 'A complete doctor-patient ecosystem with booking, reviews, and consultation features.',
+    description:
+      'A full-featured healthcare platform connecting doctors and patients through a structured and scalable system. Doctors can register, upload verification documents, manage their profiles, and define available appointment slots. Patients can explore a list of verified doctors, view profiles, read live reviews, and book appointments based on real-time availability. The platform also supports call-based appointment scheduling and complete appointment management for both doctors and patients, ensuring a seamless healthcare experience.',
+    stack: ['Flutter', 'REST API', 'Role-Based System', 'Backend Services'],
+    highlights: [
+      'Doctor & Patient role-based system',
+      'Doctor listing & profile management',
+      'Appointment booking & scheduling',
+      'Live doctor reviews & ratings',
+      'Call-based appointment feature',
+      'Doctor verification workflow',
+      'Real-time appointment management',
+    ],
+  },
 ]
 
 function ProjectCard({ project, index }) {
@@ -140,10 +138,10 @@ function ProjectCard({ project, index }) {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        className="relative z-10 flex w-full items-start justify-between gap-6 p-6 text-left md:p-8"
+        className="relative z-10 flex w-full items-start justify-between gap-3 p-5 text-left sm:gap-6 sm:p-6 md:p-8"
       >
-        <div className="flex-1">
-          <div className="mb-3 flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">{project.category}</span>
             {project.live && (
               <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-white/85">
@@ -151,8 +149,8 @@ function ProjectCard({ project, index }) {
               </span>
             )}
           </div>
-          <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{project.title}</h3>
-          <p className="mt-2 text-[15px] leading-relaxed text-white/55">{project.short}</p>
+          <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl md:text-3xl">{project.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-white/55 sm:text-[15px]">{project.short}</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {project.stack.map((s) => (
               <span
@@ -212,6 +210,21 @@ function ProjectCard({ project, index }) {
 }
 
 export default function Projects() {
+  const { projects: remoteProjects } = usePortfolio()
+  const displayProjects = remoteProjects?.length
+    ? remoteProjects.map((p) => ({
+        id: p.slug || p.id,
+        title: p.title,
+        category: p.category,
+        short: p.short_description,
+        description: p.description,
+        stack: p.stack || [],
+        highlights: p.highlights || [],
+        live: p.live,
+        link: p.live_url || undefined,
+      }))
+    : projects
+
   return (
     <Section id="projects">
       <SectionHeading
@@ -220,7 +233,7 @@ export default function Projects() {
         description="A collection of production applications across e-commerce, logistics, education, community and SaaS."
       />
       <div className="grid gap-4">
-        {projects.map((p, i) => (
+        {displayProjects.map((p, i) => (
           <ProjectCard key={p.id} project={p} index={i} />
         ))}
       </div>
